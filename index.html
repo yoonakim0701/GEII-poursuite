@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEII Orient | Test d'Orientation Post-BUT GEII (Style MBTI)</title>
+    <!-- Chargement de Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter depuis Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            indigo: '#1E1B4B',
+                            indigoLight: '#312E81',
+                            sage: '#10B981',
+                            sageDark: '#059669',
+                            mint: '#ECFDF5',
+                            purple: '#7C3AED',
+                            purpleLight: '#EDE9FE',
+                            surface: '#F8FAFC',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+
+        /* Animations fluides */
+        .fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-slide {
+            animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(18px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Cercles style 16Personalities */
+        .mbti-circle {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .mbti-circle:hover {
+            transform: scale(1.14);
+        }
+
+        .mbti-circle:active {
+            transform: scale(0.94);
+        }
+
+        .mbti-circle.selected-disagree {
+            background-color: #7C3AED !important;
+            border-color: #7C3AED !important;
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.22);
+        }
+
+        .mbti-circle.selected-neutral {
+            background-color: #94A3B8 !important;
+            border-color: #94A3B8 !important;
+            box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.22);
+        }
+
+        .mbti-circle.selected-agree {
+            background-color: #10B981 !important;
+            border-color: #10B981 !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+        }
+
+        .progress-bar-fill {
+            transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero-bg {
+            background: radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.09) 0%, transparent 42%),
+                        radial-gradient(circle at 88% 85%, rgba(30, 27, 75, 0.07) 0%, transparent 45%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased hero-bg selection:bg-emerald-100 selection:text-indigo-950">
+
+    <!-- En-tête minimaliste -->
+    <header class="w-full py-4 px-4 sm:px-6 border-b border-slate-200/70 bg-white/85 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="confirmReset()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-950 to-emerald-500 flex items-center justify-center shadow-sm text-white">
+                    <!-- Icône éclair / circuit -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-extrabold text-indigo-950 text-base tracking-tight block leading-none">GEII Orient</span>
+                    <span class="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">Post-BUT GEII</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-2 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    20 questions • Personnalité & Matières
+                </span>
+                <button id="header-restart" onclick="restartQuiz()" class="hidden text-xs font-semibold text-slate-600 hover:text-indigo-950 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded-lg transition-all">
+                    Recommencer
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+        <!-- ========================================== -->
+        <!-- VUE 1 : ÉCRAN D'ACCUEIL -->
+        <!-- ========================================== -->
+        <section id="view-welcome" class="w-full max-w-3xl text-center fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                Spécial Étudiants en BUT GEII (Électronique, Énergie, Info Indu, Automatique)
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-indigo-950 tracking-tight leading-[1.14] mb-6">
+                Trouve ta poursuite d'études <br class="hidden sm:inline">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-900 via-emerald-600 to-teal-500">après le BUT GEII</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto mb-10">
+                Inspiré des tests de personnalité <strong class="text-indigo-950">MBTI (16Personalities)</strong>, <strong class="text-indigo-950">GEII Orient</strong> analyse à la fois ta <strong class="text-emerald-700">personnalité</strong> et les <strong class="text-emerald-700">matières que tu préfères</strong> pour classer 16 écoles d'ingénieur et masters adaptés à ton profil.
+            </p>
+
+            <!-- Les 4 axes présentés en cartes compactes -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10 text-left">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="text-[11px] font-bold text-indigo-600 uppercase tracking-wider mb-1">Axe P / T</div>
+                    <div class="font-bold text-sm text-indigo-950">Pratique vs Théorique</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider mb-1">Axe E / I</div>
+                    <div class="font-bold text-sm text-indigo-950">Énergie vs Info-Systèmes</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="text-[11px] font-bold text-purple-600 uppercase tracking-wider mb-1">Axe S / M</div>
+                    <div class="font-bold text-sm text-indigo-950">Spécialiste vs Manager</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="text-[11px] font-bold text-teal-600 uppercase tracking-wider mb-1">Axe A / R</div>
+                    <div class="font-bold text-sm text-indigo-950">Alternance vs Recherche</div>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="group inline-flex items-center justify-center gap-3 px-8 py-4 text-base sm:text-lg font-bold text-white bg-indigo-950 hover:bg-indigo-900 rounded-2xl shadow-lg shadow-indigo-950/20 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 w-full sm:w-auto">
+                <span>Démarrer le test (20 questions)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+
+            <p class="mt-4 text-xs text-slate-400">Environ 4 minutes • 16 écoles d'ingénieur & masters classés en temps réel</p>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VUE 2 : QUESTIONNAIRE INTERACTIF -->
+        <!-- ========================================== -->
+        <section id="view-quiz" class="hidden w-full max-w-3xl">
+            <!-- Barre de progression -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-2">
+                    <span class="text-indigo-950" id="question-counter">Question 1 sur 20</span>
+                    <span class="text-emerald-600" id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-900 to-emerald-500 rounded-full progress-bar-fill" style="width: 5%;"></div>
+                </div>
+            </div>
+
+            <!-- Carte de la question -->
+            <div id="question-card" class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/40 p-6 sm:p-10 question-slide">
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-5">
+                    <span id="category-badge" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        Personnalité
+                    </span>
+                    <span id="axis-badge" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-800 border border-indigo-100">
+                        Spécialiste vs Manager
+                    </span>
+                </div>
+
+                <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-indigo-950 text-center leading-snug mb-10 min-h-[4.5rem] flex items-center justify-center">
+                    Chargement de la question...
+                </h2>
+
+                <!-- Échelle style 16Personalities (5 cercles) -->
+                <div class="flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full max-w-lg gap-2 sm:gap-4 px-1">
+                        <!-- Étiquette gauche desktop -->
+                        <span class="hidden sm:block text-xs font-bold text-purple-700 w-24 text-right leading-tight">
+                            Pas du tout d'accord
+                        </span>
+
+                        <!-- Boutons cercles -->
+                        <div class="flex items-center justify-between sm:justify-center flex-1 gap-3 sm:gap-5">
+                            <!-- -2 -->
+                            <button type="button" onclick="selectAnswer(-2)" data-value="-2" aria-label="Pas du tout d'accord"
+                                class="mbti-circle w-12 h-12 sm:w-14 sm:h-14 rounded-full border-[3px] border-purple-500 bg-purple-50/40 hover:bg-purple-100 flex items-center justify-center text-white focus:outline-none">
+                                <svg class="check-icon hidden w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </button>
+                            <!-- -1 -->
+                            <button type="button" onclick="selectAnswer(-1)" data-value="-1" aria-label="Plutôt pas d'accord"
+                                class="mbti-circle w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[3px] border-purple-400 bg-purple-50/30 hover:bg-purple-100 flex items-center justify-center text-white focus:outline-none">
+                                <svg class="check-icon hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </button>
+                            <!-- 0 -->
+                            <button type="button" onclick="selectAnswer(0)" data-value="0" aria-label="Neutre"
+                                class="mbti-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full border-[3px] border-slate-400 bg-slate-50 hover:bg-slate-200 flex items-center justify-center text-white focus:outline-none">
+                                <svg class="check-icon hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </button>
+                            <!-- +1 -->
+                            <button type="button" onclick="selectAnswer(1)" data-value="1" aria-label="Plutôt d'accord"
+                                class="mbti-circle w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[3px] border-emerald-400 bg-emerald-50/30 hover:bg-emerald-100 flex items-center justify-center text-white focus:outline-none">
+                                <svg class="check-icon hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </button>
+                            <!-- +2 -->
+                            <button type="button" onclick="selectAnswer(2)" data-value="2" aria-label="Tout à fait d'accord"
+                                class="mbti-circle w-12 h-12 sm:w-14 sm:h-14 rounded-full border-[3px] border-emerald-500 bg-emerald-50/40 hover:bg-emerald-100 flex items-center justify-center text-white focus:outline-none">
+                                <svg class="check-icon hidden w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </button>
+                        </div>
+
+                        <!-- Étiquette droite desktop -->
+                        <span class="hidden sm:block text-xs font-bold text-emerald-700 w-24 text-left leading-tight">
+                            Tout à fait d'accord
+                        </span>
+                    </div>
+
+                    <!-- Étiquettes mobile -->
+                    <div class="flex sm:hidden items-center justify-between w-full mt-4 px-1 text-xs font-bold">
+                        <span class="text-purple-700">Pas d'accord</span>
+                        <span class="text-slate-400">Neutre</span>
+                        <span class="text-emerald-700">D'accord</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Précédent / Suivant -->
+            <div class="flex items-center justify-between mt-6 px-1">
+                <button id="btn-prev" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-950 hover:bg-white border border-transparent hover:border-slate-200 transition-all disabled:opacity-40 disabled:pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    Précédent
+                </button>
+
+                <button id="btn-next" onclick="nextQuestion()" class="hidden inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-950 hover:bg-indigo-900 shadow-sm transition-all">
+                    <span id="btn-next-label">Suivant</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VUE 3 : RÉSULTATS & CLASSEMENT DES ÉCOLES -->
+        <!-- ========================================== -->
+        <section id="view-results" class="hidden w-full fade-in">
+
+            <!-- Carte de profil MBTI-like -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/40 overflow-hidden mb-8">
+                <div class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-emerald-800 px-6 sm:px-10 py-8 sm:py-10 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+                                Ton Profil GEII Orient
+                            </div>
+                            <h2 id="profile-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+                                Architecte Terrain & Systèmes
+                            </h2>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span id="profile-code" class="font-mono text-lg sm:text-xl font-bold bg-emerald-500 text-indigo-950 px-3.5 py-1 rounded-xl shadow-sm">
+                                    P-E-S-A
+                                </span>
+                                <span id="profile-tagline" class="text-sm sm:text-base text-slate-200">
+                                    L'expert concret des systèmes électriques et industriels
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="copyProfile()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                <span>Copier</span>
+                            </button>
+                            <button onclick="restartQuiz()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-indigo-950 text-sm font-bold transition-all shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                                Recommencer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Détails du profil : Description + 4 axes MBTI + 5 disciplines GEII -->
+                <div class="p-6 sm:p-10 space-y-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <!-- Personnalité & Points forts -->
+                        <div class="lg:col-span-6 space-y-6">
+                            <div>
+                                <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wider mb-2">Ta personnalité & tes points forts</h3>
+                                <p id="profile-description" class="text-slate-600 leading-relaxed text-sm sm:text-base">
+                                    Description du profil...
+                                </p>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wider mb-3">Exemples de métiers visés</h3>
+                                <div id="profile-jobs" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Les 4 axes MBTI -->
+                        <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200/70">
+                            <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wider mb-5">Tes 4 axes de profil (style MBTI)</h3>
+                            <div id="axes-bars" class="space-y-5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Affinités par grandes disciplines GEII -->
+                    <div class="pt-6 border-t border-slate-200/70">
+                        <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wider mb-4">Tes affinités par grandes disciplines du BUT GEII</h3>
+                        <div id="disciplines-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <!-- Cartes / barres injectées en JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Classement des écoles -->
+            <div class="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-indigo-950 tracking-tight">Ton classement d'écoles & masters</h2>
+                    <p class="text-sm text-slate-500">16 formations post-BUT GEII classées selon ta personnalité et tes matières favorites.</p>
+                </div>
+
+                <!-- Filtres : Toutes, École d'ingénieur, Master, Alternance possible -->
+                <div class="flex flex-wrap p-1 bg-slate-200/70 rounded-xl self-start lg:self-auto gap-1">
+                    <button onclick="filterSchools('all')" id="filter-all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-950 shadow-sm transition-all">
+                        Toutes
+                    </button>
+                    <button onclick="filterSchools('ing')" id="filter-ing" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-950 transition-all">
+                        École d'ingénieur
+                    </button>
+                    <button onclick="filterSchools('master')" id="filter-master" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-950 transition-all">
+                        Master
+                    </button>
+                    <button onclick="filterSchools('alt')" id="filter-alt" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-950 transition-all">
+                        Alternance possible
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liste des cartes écoles -->
+            <div id="schools-list" class="grid grid-cols-1 gap-4"></div>
+
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="w-full py-6 px-6 text-center text-xs text-slate-400 border-t border-slate-200/60 mt-8">
+        <p>GEII Orient — Outil d'aide à l'orientation pour les étudiants en BUT Génie Électrique et Informatique Industrielle.</p>
+    </footer>
+
+    <!-- Toast de notification (sans alert()) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-indigo-950 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 z-50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toast-message">Profil copié dans le presse-papiers !</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LOGIQUE JAVASCRIPT -->
+    <!-- ========================================== -->
+    <script>
+        // -----------------------------------------------------------
+        // 1. LES 20 QUESTIONS (Personnalité + Matières BUT GEII)
+        // -----------------------------------------------------------
+        // 4 Axes MBTI-like :
+        //   PT : Pratique/Terrain (-1) vs Théorique/Modélisation (+1)
+        //   EI : Énergie-Puissance (-1) vs Info-Systèmes (+1)
+        //   SM : Spécialiste technique (-1) vs Polyvalent-Manager (+1)
+        //   AR : Terrain-Alternance (-1) vs Recherche-Initial (+1)
+        // 5 Disciplines GEII (poids pour l'affinité matières) :
+        //   energie, info, auto, elec, mgmt
+        const questions = [
+            // --- PERSONNALITÉ (10 questions) ---
+            {
+                category: 'Personnalité',
+                axisLabel: 'Spécialiste vs Manager',
+                text: "Dans un projet de groupe en SAE, tu prends naturellement le rôle de chef d'équipe pour répartir les tâches et tenir le planning.",
+                axis: 'SM', direction: 1,
+                disc: { mgmt: 1.0 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Spécialiste vs Manager',
+                text: "Tu préfères rester l'expert·e technique de référence qui résout le bug le plus complexe plutôt que d'animer des réunions ou négocier avec un client.",
+                axis: 'SM', direction: -1,
+                disc: { info: 0.4, elec: 0.4, auto: 0.4 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Pratique vs Théorique',
+                text: "Tu te sens beaucoup plus à l'aise en TP avec un oscilloscope ou un banc d'essai qu'à écrire des équations différentielles au tableau.",
+                axis: 'PT', direction: -1,
+                disc: { energie: 0.3, auto: 0.3 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Alternance vs Recherche',
+                text: "Apprendre directement en entreprise via l'alternance (salaire, missions concrètes, rythme pro) t'attire bien plus qu'un cursus 100% scolaire.",
+                axis: 'AR', direction: -1,
+                disc: { mgmt: 0.3, energie: 0.2 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Alternance vs Recherche',
+                text: "Tu apprécies les cours très conceptuels et tu pourrais t'imaginer faire de la R&D ou poursuivre jusqu'au doctorat dans une technologie de pointe.",
+                axis: 'AR', direction: 1,
+                disc: { elec: 0.3, info: 0.3 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Pratique vs Théorique',
+                text: "Tu aimes inventer des solutions créatives et improviser quand un prototype ne marche pas, plutôt que de suivre une procédure stricte étape par étape.",
+                axis: 'PT', direction: -1,
+                disc: { auto: 0.3, info: 0.3 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Spécialiste vs Manager',
+                text: "Tu préfères travailler de façon autonome sur un dossier calme et précis plutôt que d'interagir constamment avec plusieurs équipes.",
+                axis: 'SM', direction: -1,
+                disc: { elec: 0.3, info: 0.3 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Spécialiste vs Manager',
+                text: "La rigueur, la qualité, les normes de sécurité et les processus bien documentés te rassurent et te motivent dans ton travail.",
+                axis: 'SM', direction: 1,
+                disc: { mgmt: 0.6, energie: 0.4 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Pratique vs Théorique',
+                text: "Avant de câbler ou de coder quoi que ce soit, tu aimes d'abord modéliser et simuler intégralement le système sur ordinateur.",
+                axis: 'PT', direction: 1,
+                disc: { auto: 0.4, elec: 0.4 }
+            },
+            {
+                category: 'Personnalité',
+                axisLabel: 'Alternance vs Recherche',
+                text: "Avoir un impact concret et visible rapidement sur le terrain (usine, chantier, bâtiment intelligent) est essentiel pour te motiver.",
+                axis: 'AR', direction: -1,
+                disc: { energie: 0.4, mgmt: 0.3 }
+            },
+
+            // --- MATIÈRES AIMÉES EN BUT GEII (10 questions) ---
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Électronique & Télécoms',
+                text: "Concevoir et tester des cartes électroniques (électronique analogique, amplification, filtrage, routage PCB) fait partie de tes TP préférés.",
+                axis: 'EI', direction: 1,
+                disc: { elec: 1.5 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Énergie & Électrotechnique',
+                text: "Tu adores l'électrotechnique, l'électronique de puissance, les moteurs électriques et la distribution d'énergie (triphasé, solaire, éolien).",
+                axis: 'EI', direction: -1,
+                disc: { energie: 1.6 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Info Indu & Embarqué',
+                text: "Programmer en C, sur microcontrôleurs (STM32, Arduino) ou en VHDL sur FPGA est ce qui te passionne le plus en GEII.",
+                axis: 'EI', direction: 1,
+                disc: { info: 1.6 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Automatique & Robotique',
+                text: "L'automatique, la régulation PID, les asservissements et les automates programmables industriels (API) te captivent vraiment.",
+                axis: 'EI', direction: -1,
+                disc: { auto: 1.5 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Réseaux & IoT',
+                text: "Connecter des capteurs, configurer des réseaux locaux, travailler sur l'IoT (LoRa, Wi-Fi, Bluetooth) ou la cybersécurité industrielle te plaît énormément.",
+                axis: 'EI', direction: 1,
+                disc: { elec: 0.8, info: 0.9 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Robotique & Mécatronique',
+                text: "Allier mécanique, capteurs, actionneurs et programmation pour faire bouger un robot ou un drone (mécatronique) te fait rêver.",
+                axis: 'PT', direction: -1,
+                disc: { auto: 1.4, info: 0.5 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Maths & Physique appliquée',
+                text: "Tu apprécies sincèrement les mathématiques appliquées et la physique (transformée de Laplace, Fourier, électromagnétisme, modélisation).",
+                axis: 'PT', direction: 1,
+                disc: { elec: 0.6, energie: 0.5, auto: 0.5 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Gestion de projet & Comm',
+                text: "Les cours de gestion de projet, management, économie d'entreprise, anglais et communication te réussissent et t'intéressent.",
+                axis: 'SM', direction: 1,
+                disc: { mgmt: 1.6 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Transition Énergétique',
+                text: "Travailler sur la transition énergétique, les réseaux intelligents (smart grids), le bâtiment connecté ou les véhicules électriques t'enthousiasme.",
+                axis: 'EI', direction: -1,
+                disc: { energie: 1.5, mgmt: 0.3 }
+            },
+            {
+                category: 'Matières GEII',
+                axisLabel: 'Informatique & Systèmes',
+                text: "Tu te vois passer tes journées à développer du logiciel embarqué, de la vision industrielle ou de l'intelligence artificielle appliquée aux capteurs.",
+                axis: 'EI', direction: 1,
+                disc: { info: 1.5 }
+            }
+        ];
+
+        // -----------------------------------------------------------
+        // 2. BASE DE DONNÉES DES 16 ÉCOLES & MASTERS POST-BUT GEII
+        // -----------------------------------------------------------
+        // vector: { pt, ei, sm, ar } dans [-100, +100]
+        // disc: { energie, info, auto, elec, mgmt } dans [0, 100]
+        const schools = [
+            {
+                name: "Grenoble INP - Ense3",
+                location: "Grenoble",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Énergie", "Eau", "Réseaux intelligents", "PRODISE"],
+                vector: { pt: 15, ei: -80, sm: 0, ar: -15 },
+                disc: { energie: 95, auto: 55, mgmt: 45, elec: 30, info: 25 },
+                reason: "Référence nationale en énergie et réseaux. Idéale si tu aimes l'électrotechnique, la transition énergétique et les systèmes industriels."
+            },
+            {
+                name: "Grenoble INP - Phelma",
+                location: "Grenoble",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Initial",
+                alternancePossible: false,
+                specialties: ["Physique", "Électronique", "Matériaux", "Microélectronique"],
+                vector: { pt: 80, ei: 55, sm: -55, ar: 75 },
+                disc: { elec: 95, info: 55, energie: 40, auto: 35, mgmt: 20 },
+                reason: "Parfaite pour les profils théoriques et rigoureux passionnés par la physique appliquée, les semi-conducteurs et l'électronique de pointe."
+            },
+            {
+                name: "INSA Lyon / Rennes / Toulouse",
+                location: "Lyon, Rennes, Toulouse",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Génie Électrique", "Électronique", "Automatique", "Info"],
+                vector: { pt: 35, ei: 10, sm: 10, ar: 15 },
+                disc: { energie: 75, elec: 75, info: 70, auto: 70, mgmt: 55 },
+                reason: "Des écoles d'excellence très équilibrées entre théorie solide et projets industriels, couvrant tous les cœurs de métier du BUT GEII."
+            },
+            {
+                name: "ENSEEIHT (Toulouse INP - N7)",
+                location: "Toulouse",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Électrotechnique", "Électronique", "Informatique", "Télécoms"],
+                vector: { pt: 40, ei: -15, sm: -45, ar: 20 },
+                disc: { energie: 90, elec: 85, info: 80, auto: 60, mgmt: 30 },
+                reason: "Incontournable après un GEII pour approfondir l'énergie électrique, l'électronique avancée ou l'informatique scientifique."
+            },
+            {
+                name: "ENSEA",
+                location: "Cergy (Île-de-France)",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Électronique", "Systèmes Embarqués", "Énergie", "Robotique"],
+                vector: { pt: 20, ei: 45, sm: -30, ar: 0 },
+                disc: { elec: 95, info: 85, auto: 75, energie: 65, mgmt: 35 },
+                reason: "École historique en électronique et systèmes embarqués, offrant un excellent tremplin en initial comme en apprentissage."
+            },
+            {
+                name: "CentraleSupélec / Arts et Métiers",
+                location: "Paris-Saclay / Multi-campus",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Généraliste", "Industrie", "Énergie", "Management"],
+                vector: { pt: 30, ei: -20, sm: 75, ar: 10 },
+                disc: { mgmt: 90, energie: 75, auto: 65, info: 50, elec: 45 },
+                reason: "Via admissions parallèles ou alternance, ces grandes écoles généralistes propulsent les profils ambitieux vers la gestion de grands projets et la stratégie."
+            },
+            {
+                name: "ESIEE Paris / ISEP",
+                location: "Paris / Marne-la-Vallée",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Électronique", "IoT", "Systèmes Embarqués", "Cybersécurité"],
+                vector: { pt: -20, ei: 80, sm: 10, ar: -30 },
+                disc: { info: 95, elec: 85, auto: 55, mgmt: 55, energie: 35 },
+                reason: "Très orientées numérique, IoT et systèmes embarqués, idéales si tu adores coder sur microcontrôleurs, les réseaux et l'innovation tech."
+            },
+            {
+                name: "Réseau Polytech (Marseille, Nantes, Grenoble)",
+                location: "Multi-campus en France",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Électronique", "Robotique", "Énergie", "Info Industrielle"],
+                vector: { pt: -35, ei: 0, sm: -5, ar: -40 },
+                disc: { auto: 80, energie: 75, info: 75, elec: 75, mgmt: 50 },
+                reason: "Très accessibles aux diplômés de BUT GEII avec un fort ancrage pratique et de nombreux parcours ouverts en alternance."
+            },
+            {
+                name: "UTC (Université de Technologie de Compiègne)",
+                location: "Compiègne",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Génie Informatique", "Mécatronique", "Systèmes Urbains"],
+                vector: { pt: 15, ei: 40, sm: 35, ar: 5 },
+                disc: { info: 85, auto: 80, mgmt: 70, energie: 60, elec: 45 },
+                reason: "Son modèle flexible (choix des UV) séduit les étudiants autonomes et créatifs attirés par la mécatronique, l'informatique ou l'énergie urbaine."
+            },
+            {
+                name: "ISTP / Mines Saint-Étienne",
+                location: "Saint-Étienne",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Alternance",
+                alternancePossible: true,
+                specialties: ["Énergie", "Génie Industriel", "Performance Industrielle"],
+                vector: { pt: -65, ei: -55, sm: 65, ar: -90 },
+                disc: { energie: 85, mgmt: 90, auto: 60, info: 35, elec: 30 },
+                reason: "Formation 100% alternance très reconnue. Parfaite si tu es un·e profil terrain qui aime le management, l'énergie et la gestion de projets industriels."
+            },
+            {
+                name: "ENSMM (Besançon) / ENIB (Brest)",
+                location: "Besançon / Brest",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Mécatronique", "Électronique", "Automatique", "Robotique"],
+                vector: { pt: -30, ei: 10, sm: -35, ar: -25 },
+                disc: { auto: 95, elec: 75, info: 70, energie: 40, mgmt: 35 },
+                reason: "Des écoles à taille humaine ultra-spécialisées en mécatronique, robotique et automatique, adorées des profils GEII concrets."
+            },
+            {
+                name: "ICAM / CESI",
+                location: "Multi-campus en France",
+                type: "ing",
+                typeLabel: "École d'ingénieur",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Généraliste", "Informatique Industrielle", "Énergie"],
+                vector: { pt: -60, ei: -10, sm: 55, ar: -85 },
+                disc: { mgmt: 85, info: 70, energie: 75, auto: 65, elec: 45 },
+                reason: "Très ouverts à l'alternance et à la pédagogie par projets, idéaux pour devenir un ingénieur polyvalent proche du terrain et des équipes."
+            },
+            {
+                name: "Master EEA (Électronique, Énergie Électrique, Automatique)",
+                location: "Universités (Toulouse, Lyon, Marseille, Lille...)",
+                type: "master",
+                typeLabel: "Master",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Électronique", "Énergie Électrique", "Automatique"],
+                vector: { pt: 45, ei: -20, sm: -40, ar: 55 },
+                disc: { energie: 85, elec: 85, auto: 85, info: 45, mgmt: 25 },
+                reason: "La suite académique naturelle du BUT GEII pour devenir un expert scientifique en EEA, avec des passerelles possibles vers la R&D ou le doctorat."
+            },
+            {
+                name: "Master Systèmes Embarqués / Robotique",
+                location: "Universités (Paris-Saclay, Grenoble, Montpellier...)",
+                type: "master",
+                typeLabel: "Master",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Systèmes Embarqués", "Robotique", "FPGA", "Temps Réel"],
+                vector: { pt: 25, ei: 70, sm: -55, ar: 45 },
+                disc: { info: 95, auto: 90, elec: 75, energie: 25, mgmt: 25 },
+                reason: "Ciblé pour les passionnés de programmation bas niveau, d'automatismes avancés et d'architectures embarquées complexes."
+            },
+            {
+                name: "Master Énergie / Smart Grids & Transition Énergétique",
+                location: "Universités (Aix-Marseille, Grenoble, Nantes...)",
+                type: "master",
+                typeLabel: "Master",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Smart Grids", "Énergies Renouvelables", "Transition"],
+                vector: { pt: 20, ei: -85, sm: 15, ar: 20 },
+                disc: { energie: 98, mgmt: 60, auto: 45, info: 40, elec: 25 },
+                reason: "Un master porteur tourné vers la décarbonation, le pilotage des réseaux intelligents et la gestion des énergies renouvelables."
+            },
+            {
+                name: "Master Informatique Industrielle / IoT",
+                location: "Universités (Bordeaux, Lyon, Nice, Nancy...)",
+                type: "master",
+                typeLabel: "Master",
+                modalite: "Les deux",
+                alternancePossible: true,
+                specialties: ["Informatique Industrielle", "IoT", "Réseaux", "Industrie 4.0"],
+                vector: { pt: -10, ei: 85, sm: -15, ar: 10 },
+                disc: { info: 98, elec: 65, auto: 60, mgmt: 40, energie: 20 },
+                reason: "Idéal pour te spécialiser dans l'industrie 4.0, les objets connectés, la supervision industrielle et le développement logiciel temps réel."
+            }
+        ];
+
+        // -----------------------------------------------------------
+        // 3. ÉTAT DE L'APPLICATION
+        // -----------------------------------------------------------
+        let currentIndex = 0;
+        let answers = new Array(questions.length).fill(null);
+        let currentFilter = 'all';
+        let computedSchools = [];
+        let computedProfileCode = "";
+
+        // -----------------------------------------------------------
+        // 4. NAVIGATION & INTERACTIONS
+        // -----------------------------------------------------------
+        function startQuiz() {
+            document.getElementById('view-welcome').classList.add('hidden');
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+            document.getElementById('header-restart').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            const card = document.getElementById('question-card');
+
+            // Relancer l'animation
+            card.classList.remove('question-slide');
+            void card.offsetWidth;
+            card.classList.add('question-slide');
+
+            // Textes & barre de progression
+            document.getElementById('question-counter').textContent = `Question ${currentIndex + 1} sur ${questions.length}`;
+            const progress = Math.round(((currentIndex) / questions.length) * 100);
+            document.getElementById('progress-percent').textContent = `${progress}%`;
+            document.getElementById('progress-bar').style.width = `${Math.max(5, progress)}%`;
+
+            // Badges
+            const catBadge = document.getElementById('category-badge');
+            catBadge.textContent = q.category;
+            if (q.category === 'Personnalité') {
+                catBadge.className = 'px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200/70';
+            } else {
+                catBadge.className = 'px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+            }
+            document.getElementById('axis-badge').textContent = q.axisLabel;
+            document.getElementById('question-text').textContent = q.text;
+
+            // Boutons Précédent / Suivant
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            const btnNext = document.getElementById('btn-next');
+            const btnNextLabel = document.getElementById('btn-next-label');
+            if (answers[currentIndex] !== null) {
+                btnNext.classList.remove('hidden');
+                btnNextLabel.textContent = currentIndex === questions.length - 1 ? "Voir mes résultats" : "Suivant";
+            } else {
+                btnNext.classList.add('hidden');
+            }
+
+            updateCircleSelection(answers[currentIndex]);
+        }
+
+        function updateCircleSelection(value) {
+            const buttons = document.querySelectorAll('.mbti-circle');
+            buttons.forEach(btn => {
+                const btnVal = parseInt(btn.getAttribute('data-value'), 10);
+                const icon = btn.querySelector('.check-icon');
+                btn.classList.remove('selected-disagree', 'selected-neutral', 'selected-agree');
+                icon.classList.add('hidden');
+
+                if (value !== null && btnVal === value) {
+                    icon.classList.remove('hidden');
+                    if (value < 0) btn.classList.add('selected-disagree');
+                    else if (value === 0) btn.classList.add('selected-neutral');
+                    else btn.classList.add('selected-agree');
+                }
+            });
+        }
+
+        function selectAnswer(value) {
+            answers[currentIndex] = value;
+            updateCircleSelection(value);
+
+            setTimeout(() => {
+                if (currentIndex < questions.length - 1) {
+                    currentIndex++;
+                    renderQuestion();
+                } else {
+                    calculateAndShowResults();
+                }
+            }, 240);
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                calculateAndShowResults();
+            }
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            answers = new Array(questions.length).fill(null);
+            currentFilter = 'all';
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-welcome').classList.remove('hidden');
+            document.getElementById('header-restart').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function confirmReset() {
+            if (!document.getElementById('view-welcome').classList.contains('hidden')) return;
+            restartQuiz();
+        }
+
+        // -----------------------------------------------------------
+        // 5. ALGORITHME DE PROFIL, DISCIPLINES & COMPATIBILITÉ ÉCOLES
+        // -----------------------------------------------------------
+        function calculateAndShowResults() {
+            // 1. Calcul des 4 axes MBTI
+            let raw = { PT: 0, EI: 0, SM: 0, AR: 0 };
+            let maxAbs = { PT: 0, EI: 0, SM: 0, AR: 0 };
+
+            // 2. Calcul des 5 disciplines GEII
+            let discScore = { energie: 0, info: 0, auto: 0, elec: 0, mgmt: 0 };
+            let discMax = { energie: 0, info: 0, auto: 0, elec: 0, mgmt: 0 };
+
+            questions.forEach((q, idx) => {
+                const ans = answers[idx] !== null ? answers[idx] : 0; // [-2..+2]
+                raw[q.axis] += ans * q.direction;
+                maxAbs[q.axis] += 2;
+
+                // Score discipline (converti en [0..4] par question pondérée)
+                const posAns = ans + 2; // 0 (pas du tout) à 4 (tout à fait)
+                if (q.disc) {
+                    Object.keys(q.disc).forEach(k => {
+                        discScore[k] += posAns * q.disc[k];
+                        discMax[k] += 4 * q.disc[k];
+                    });
+                }
+            });
+
+            // Vecteur normalisé [-100..+100] pour chaque axe
+            const vector = {
+                pt: maxAbs.PT ? (raw.PT / maxAbs.PT) * 100 : 0,
+                ei: maxAbs.EI ? (raw.EI / maxAbs.EI) * 100 : 0,
+                sm: maxAbs.SM ? (raw.SM / maxAbs.SM) * 100 : 0,
+                ar: maxAbs.AR ? (raw.AR / maxAbs.AR) * 100 : 0
+            };
+
+            // Pourcentages d'affichage des 4 axes
+            const pP = Math.round(((100 - vector.pt) / 2));
+            const pT = 100 - pP;
+            const pE = Math.round(((100 - vector.ei) / 2));
+            const pI = 100 - pE;
+            const pS = Math.round(((100 - vector.sm) / 2));
+            const pM = 100 - pS;
+            const pA = Math.round(((100 - vector.ar) / 2));
+            const pR = 100 - pA;
+
+            const l1 = raw.PT <= 0 ? 'P' : 'T';
+            const l2 = raw.EI <= 0 ? 'E' : 'I';
+            const l3 = raw.SM <= 0 ? 'S' : 'M';
+            const l4 = raw.AR <= 0 ? 'A' : 'R';
+            computedProfileCode = `${l1}-${l2}-${l3}-${l4}`;
+
+            // Pourcentages des 5 disciplines GEII [0..100]
+            const discPct = {};
+            Object.keys(discScore).forEach(k => {
+                discPct[k] = discMax[k] ? Math.round((discScore[k] / discMax[k]) * 100) : 50;
+            });
+
+            // Métadonnées du profil
+            const meta = getProfileMetadata(l1, l2, l3, l4);
+            document.getElementById('profile-title').textContent = meta.title;
+            document.getElementById('profile-code').textContent = computedProfileCode;
+            document.getElementById('profile-tagline').textContent = meta.tagline;
+            document.getElementById('profile-description').textContent = meta.description;
+
+            document.getElementById('profile-jobs').innerHTML = meta.jobs.map(job =>
+                `<span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-800 text-xs font-semibold">${job}</span>`
+            ).join('');
+
+            // Barres des 4 axes MBTI
+            renderAxesBars([
+                { leftLabel: 'Pratique (P)', rightLabel: 'Théorique (T)', leftPct: pP, rightPct: pT, colorLeft: 'bg-emerald-600', colorRight: 'bg-indigo-800' },
+                { leftLabel: 'Énergie (E)', rightLabel: 'Info-Systèmes (I)', leftPct: pE, rightPct: pI, colorLeft: 'bg-teal-600', colorRight: 'bg-purple-600' },
+                { leftLabel: 'Spécialiste (S)', rightLabel: 'Manager (M)', leftPct: pS, rightPct: pM, colorLeft: 'bg-slate-700', colorRight: 'bg-emerald-500' },
+                { leftLabel: 'Alternance (A)', rightLabel: 'Recherche (R)', leftPct: pA, rightPct: pR, colorLeft: 'bg-emerald-600', colorRight: 'bg-indigo-700' }
+            ]);
+
+            // Barres des 5 disciplines GEII
+            renderDisciplinesBars([
+                { label: 'Énergie & Électrotechnique', pct: discPct.energie, color: 'bg-emerald-500' },
+                { label: 'Info Indu & Embarqué', pct: discPct.info, color: 'bg-purple-600' },
+                { label: 'Automatique & Robotique', pct: discPct.auto, color: 'bg-teal-500' },
+                { label: 'Électronique & Télécoms', pct: discPct.elec, color: 'bg-indigo-600' },
+                { label: 'Management & Projet', pct: discPct.mgmt, color: 'bg-slate-700' }
+            ]);
+
+            // Calcul de compatibilité des 16 écoles (combiné 50% vecteur MBTI + 50% affinités matières)
+            computedSchools = schools.map(school => {
+                // Distance axes MBTI (max = 400)
+                const dAxes = Math.sqrt(
+                    Math.pow(vector.pt - school.vector.pt, 2) +
+                    Math.pow(vector.ei - school.vector.ei, 2) +
+                    Math.pow(vector.sm - school.vector.sm, 2) +
+                    Math.pow(vector.ar - school.vector.ar, 2)
+                );
+                const axisScore = 100 - (dAxes / 400) * 100;
+
+                // Distance disciplines (max = sqrt(5 * 100^2) ≈ 223.6)
+                const dDisc = Math.sqrt(
+                    Math.pow(discPct.energie - school.disc.energie, 2) +
+                    Math.pow(discPct.info - school.disc.info, 2) +
+                    Math.pow(discPct.auto - school.disc.auto, 2) +
+                    Math.pow(discPct.elec - school.disc.elec, 2) +
+                    Math.pow(discPct.mgmt - school.disc.mgmt, 2)
+                );
+                const discScoreVal = 100 - (dDisc / 223.6) * 100;
+
+                let finalScore = Math.round(axisScore * 0.45 + discScoreVal * 0.55);
+                finalScore = Math.max(42, Math.min(98, finalScore));
+
+                return { ...school, score: finalScore };
+            }).sort((a, b) => b.score - a.score);
+
+            // Basculer sur la vue résultats
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-results').classList.remove('hidden');
+            filterSchools('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getProfileMetadata(l1, l2, l3, l4) {
+            let title = "";
+            let tagline = "";
+            let description = "";
+            let jobs = [];
+
+            if (l2 === 'E' && l3 === 'S') {
+                title = "Expert·e Énergie & Systèmes";
+                tagline = "Le pilier technique des réseaux et de l'électrotechnique";
+                description = "Tu excelles dans la maîtrise concrète de l'énergie, des machines électriques, des automatismes et de la transition énergétique. Tu préfères apporter une vraie valeur ajoutée technique sur des systèmes fiables et durables.";
+                jobs = ["Ingénieur·e Électrotechnique", "Ingénieur·e Énergies Renouvelables", "Automaticien·ne Industriel", "Responsable Maintenance Énergétique"];
+            } else if (l2 === 'I' && l3 === 'S') {
+                title = "Architecte Embarqué & IoT";
+                tagline = "Le créateur des objets connectés et systèmes intelligents";
+                description = "Passionné·e par l'électronique, les microcontrôleurs, le FPGA et le développement embarqué, tu aimes concevoir des systèmes intelligents de bout en bout avec rigueur et autonomie.";
+                jobs = ["Ingénieur·e Systèmes Embarqués", "Développeur·se Firmware / C", "Ingénieur·e Électronique & PCB", "Architecte IoT"];
+            } else if (l3 === 'M' && l4 === 'A') {
+                title = "Manager Terrain & Projets Industriels";
+                tagline = "Le moteur pragmatique des équipes et de la production";
+                description = "Ton goût pour l'action, l'alternance et la gestion de projet fait de toi un·e leader naturel·le. Tu sais fédérer des équipes techniques autour d'objectifs concrets sur le terrain.";
+                jobs = ["Chef·fe de projet Industriel", "Chargé·e d'affaires Génie Électrique", "Ingénieur·e Production & Méthodes", "Responsable Transition Énergétique"];
+            } else {
+                title = "Stratège Innovation & Technologies";
+                tagline = "L'esprit polyvalent qui relie science et stratégie";
+                description = "Tu combines une solide curiosité scientifique avec une vraie vision d'ensemble. Tu es fait·e pour piloter des projets d'innovation technologique, en R&D comme en ingénierie système.";
+                jobs = ["Ingénieur·e R&D", "Ingénieur·e Mécatronique / Robotique", "Consultant·e Industrie 4.0", "Chef·fe de produit Tech"];
+            }
+
+            if (l1 === 'P') {
+                description += " Ton approche très pratique est un atout majeur en TP, en bureau d'études et en entreprise.";
+            } else {
+                description += " Ton aisance avec la théorie et la modélisation t'ouvre grand les portes des formations exigeantes.";
+            }
+
+            return { title, tagline, description, jobs };
+        }
+
+        function renderAxesBars(axes) {
+            document.getElementById('axes-bars').innerHTML = axes.map(axis => {
+                const isLeft = axis.leftPct >= axis.rightPct;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                            <span class="${isLeft ? 'text-indigo-950' : 'text-slate-400'}">${axis.leftLabel} ${axis.leftPct}%</span>
+                            <span class="${!isLeft ? 'text-indigo-950' : 'text-slate-400'}">${axis.rightPct}% ${axis.rightLabel}</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden flex">
+                            <div class="${isLeft ? axis.colorLeft : 'bg-slate-300'} h-full transition-all duration-700" style="width: ${axis.leftPct}%"></div>
+                            <div class="${!isLeft ? axis.colorRight : 'bg-slate-300'} h-full transition-all duration-700" style="width: ${axis.rightPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDisciplinesBars(discs) {
+            document.getElementById('disciplines-bars').innerHTML = discs.map(d => `
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-indigo-950 leading-tight">${d.label}</span>
+                        <span class="text-xs font-extrabold text-emerald-700 ml-2">${d.pct}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full ${d.color} rounded-full transition-all duration-700" style="width: ${d.pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterSchools(type) {
+            currentFilter = type;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-950', 'shadow-sm', 'font-bold');
+                btn.classList.add('text-slate-600', 'font-semibold');
+            });
+            const activeBtn = document.getElementById(`filter-${type}`);
+            activeBtn.classList.remove('text-slate-600', 'font-semibold');
+            activeBtn.classList.add('bg-white', 'text-indigo-950', 'shadow-sm', 'font-bold');
+
+            const filtered = computedSchools.filter(s => {
+                if (type === 'all') return true;
+                if (type === 'ing') return s.type === 'ing';
+                if (type === 'master') return s.type === 'master';
+                if (type === 'alt') return s.alternancePossible;
+                return true;
+            });
+
+            renderSchools(filtered);
+        }
+
+        function renderSchools(list) {
+            const container = document.getElementById('schools-list');
+            container.innerHTML = list.map((school, index) => {
+                const isTopMatch = index === 0;
+                const scoreColor = school.score >= 82 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                 : school.score >= 68 ? 'text-indigo-700 bg-indigo-50 border-indigo-200'
+                                 : 'text-slate-700 bg-slate-100 border-slate-200';
+                const barColor = school.score >= 82 ? 'bg-emerald-500'
+                               : school.score >= 68 ? 'bg-indigo-600'
+                               : 'bg-slate-400';
+
+                return `
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border ${isTopMatch ? 'border-emerald-400 ring-2 ring-emerald-500/15 shadow-lg' : 'border-slate-200/90 shadow-sm'} hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row sm:items-center gap-5">
+                        
+                        <!-- Rang & Score -->
+                        <div class="flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 sm:w-28 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">#${index + 1}</span>
+                                ${isTopMatch ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">Top Match</span>` : ''}
+                            </div>
+                            <div class="px-3 py-1.5 rounded-xl border font-extrabold text-lg sm:text-xl ${scoreColor}">
+                                ${school.score}%
+                            </div>
+                        </div>
+
+                        <!-- Infos école -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <h3 class="text-lg font-bold text-indigo-950">${school.name}</h3>
+                                <span class="text-xs font-medium text-slate-400">• ${school.location}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${school.type === 'ing' ? 'bg-indigo-50 text-indigo-800 border border-indigo-100' : 'bg-purple-50 text-purple-800 border border-purple-100'}">
+                                    ${school.typeLabel}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                    Modalité : ${school.modalite}
+                                </span>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                                ${school.reason}
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${school.specialties.map(sp => `<span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">${sp}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Barre visuelle desktop -->
+                        <div class="hidden md:flex flex-col items-end justify-center w-24 shrink-0">
+                            <span class="text-[11px] font-medium text-slate-400 mb-1.5">Compatibilité</span>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full" style="width: ${school.score}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // -----------------------------------------------------------
+        // 6. COPIE DU PROFIL
+        // -----------------------------------------------------------
+        function copyProfile() {
+            const title = document.getElementById('profile-title').textContent;
+            const topSchool = computedSchools.length > 0 ? computedSchools[0].name : "";
+            const topScore = computedSchools.length > 0 ? computedSchools[0].score : "";
+            const textToCopy = `Mon profil GEII Orient : ${title} (${computedProfileCode})\nTop Match post-BUT GEII : ${topSchool} (${topScore}% de compatibilité) !`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Profil copié dans le presse-papiers !");
+            } catch (err) {
+                showToast("Impossible de copier automatiquement.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
